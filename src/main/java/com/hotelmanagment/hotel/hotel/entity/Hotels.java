@@ -1,0 +1,53 @@
+package com.hotelmanagment.hotel.hotel.entity;
+
+import com.hotelmanagment.hotel.common.entity.Reviews;
+import com.hotelmanagment.hotel.user.entity.Users;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "hotels", schema = "hotel")
+public class Hotels {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID id;
+
+  @Column(name = "name")
+  private String text;
+
+  @Column(name = "description")
+  private String description;
+
+  @Column(name = "address")
+  private String address;
+
+  @Column(name = "city")
+  private String city;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "owner_id")
+  private Users user;
+
+  @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<RoomType> roomTypes = new ArrayList<>();
+
+  @OneToMany(mappedBy = "hotels", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List<Reviews> reviews = new ArrayList<>();
+}

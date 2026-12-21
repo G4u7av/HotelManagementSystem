@@ -1,0 +1,6 @@
+--spaces=4
+--keyword-case=2
+--function-case=2
+--type-case=2
+--comma-break
+--wrap-limit=100
