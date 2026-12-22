@@ -1,5 +1,6 @@
 package com.hotelmanagment.hotel.user.entity;
 
+import com.hotelmanagment.hotel.common.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -25,7 +26,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(name = "accounts", schema = "auth")
-public class Accounts {
+public class Accounts extends BaseEntity {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;

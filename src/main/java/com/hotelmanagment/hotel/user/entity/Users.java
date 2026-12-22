@@ -1,6 +1,6 @@
 package com.hotelmanagment.hotel.user.entity;
 
-import com.hotelmanagment.hotel.common.BaseEntity;
+import com.hotelmanagment.hotel.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,5 +1,6 @@
 package com.hotelmanagment.hotel.booking.entity;
 
+import com.hotelmanagment.hotel.common.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,7 +25,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(name = "payments", schema = "booking")
-public class Payments {
+public class Payments extends BaseEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)

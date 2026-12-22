@@ -1,5 +1,6 @@
 package com.hotelmanagment.hotel.hotel.entity;
 
+import com.hotelmanagment.hotel.common.entity.BaseEntity;
 import com.hotelmanagment.hotel.common.entity.Reviews;
 import com.hotelmanagment.hotel.user.entity.Users;
 import jakarta.persistence.CascadeType;
@@ -16,21 +17,27 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "hotels", schema = "hotel")
-public class Hotels {
+public class Hotels extends BaseEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;
 
   @Column(name = "name")
-  private String text;
+  private String name;
 
   @Column(name = "description")
   private String description;
