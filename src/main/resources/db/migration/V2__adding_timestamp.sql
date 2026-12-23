@@ -61,5 +61,4 @@ ALTER TABLE public.reviews
 
 
 
-
 COMMIT;
