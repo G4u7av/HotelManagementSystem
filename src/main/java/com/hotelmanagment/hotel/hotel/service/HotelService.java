@@ -8,11 +8,13 @@ import com.hotelmanagment.hotel.hotel.dto.HotelSummaryResponseDto;
 import com.hotelmanagment.hotel.hotel.dto.ReviewResponse;
 import com.hotelmanagment.hotel.hotel.entity.Hotels;
 import com.hotelmanagment.hotel.hotel.repo.HotelRepository;
+import com.hotelmanagment.hotel.hotel.specification.HotelSpecification;
 import com.hotelmanagment.hotel.user.entity.Users;
 import com.hotelmanagment.hotel.user.repo.UserRepository;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,23 +28,25 @@ public class HotelService {
     this.userRepo = userRepository;
   }
 
-  public List<HotelSummaryResponseDto> getAllHotels() {
-    List<Hotels> hotels = repo.findAll();
+  public Page<HotelSummaryResponseDto> getAllHotels(
+      String query, String city, Long guests, Double minPrice, Double maxPrice, Pageable pageable) {
 
-    List<HotelSummaryResponseDto> hotelResponseDtos = new ArrayList<>();
-    hotels.forEach(hotel -> {
-      HotelSummaryResponseDto hotelResponseDto =
-          HotelSummaryResponseDto.builder()
-              .id(hotel.getId())
-              .name(hotel.getName())
-              .description(hotel.getDescription())
-              .address(hotel.getAddress())
-              .city(hotel.getCity())
-              .build();
-      hotelResponseDtos.add(hotelResponseDto);
-    });
+    Specification<Hotels> spec =
+        Specification.where(HotelSpecification.hasQuery(query))
+            .and(HotelSpecification.hasCity(city))
+            .and(HotelSpecification.hasGuests(guests))
+            .and(HotelSpecification.hasPriceRange(minPrice, maxPrice));
 
-    return hotelResponseDtos;
+    Page<Hotels> hotels = repo.findAll(spec, pageable);
+
+    return hotels.map(hotel ->
+        HotelSummaryResponseDto.builder()
+            .id(hotel.getId())
+            .name(hotel.getName())
+            .description(hotel.getDescription())
+            .address(hotel.getAddress())
+            .city(hotel.getCity())
+            .build());
   }
 
   public HotelResponseDto addHotel(UUID userId, HotelRequestDto data) {

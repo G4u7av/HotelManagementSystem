@@ -1,6 +1,7 @@
-package com.hotelmanagment.hotel.hotel.entity;
+package com.hotelmanagment.hotel.rooms.entity;
 
 import com.hotelmanagment.hotel.common.entity.BaseEntity;
+import com.hotelmanagment.hotel.hotel.entity.Hotels;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,6 +28,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Builder
 @Table(name = "room_type", schema = "hotel")
 public class RoomType extends BaseEntity {
 

@@ -6,13 +6,15 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface HotelRepository extends JpaRepository<Hotels, UUID> {
+public interface HotelRepository
+    extends JpaRepository<Hotels, UUID>, JpaSpecificationExecutor<Hotels> {
   @EntityGraph(attributePaths = "user")
   List<Hotels> findAll();
 
-  @EntityGraph(attributePaths = {"user"})
+  @EntityGraph(attributePaths = {"user", "roomTypes", "roomTypes.rooms"})
   Optional<Hotels> findById(UUID id);
 }

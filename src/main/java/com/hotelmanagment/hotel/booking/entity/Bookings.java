@@ -1,7 +1,7 @@
 package com.hotelmanagment.hotel.booking.entity;
 
 import com.hotelmanagment.hotel.common.entity.BaseEntity;
-import com.hotelmanagment.hotel.hotel.entity.Room;
+import com.hotelmanagment.hotel.rooms.entity.Room;
 import com.hotelmanagment.hotel.user.entity.Users;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

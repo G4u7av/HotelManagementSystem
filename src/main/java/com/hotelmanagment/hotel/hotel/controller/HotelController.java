@@ -5,8 +5,10 @@ import com.hotelmanagment.hotel.hotel.dto.HotelRequestDto;
 import com.hotelmanagment.hotel.hotel.dto.HotelResponseDto;
 import com.hotelmanagment.hotel.hotel.dto.HotelSummaryResponseDto;
 import com.hotelmanagment.hotel.hotel.service.HotelService;
-import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -28,9 +30,18 @@ public class HotelController {
   }
 
   @GetMapping
-  public ResponseEntity<ApiResponse<List<HotelSummaryResponseDto>>> getAllHotel() {
+  public ResponseEntity<ApiResponse<Page<HotelSummaryResponseDto>>> getAllHotel(
+      @RequestParam(required = false) String query,
+      @RequestParam(required = false) String city,
+      @RequestParam(required = false) Long guests,
+      @RequestParam(required = false) Double minPrice,
+      @RequestParam(required = false) Double maxPrice,
+      @PageableDefault(size = 10, sort = "name") Pageable paging) {
     return ResponseEntity.status(200)
-        .body(ApiResponse.success(hotelService.getAllHotels(), "Hotel data fetched Successfully"));
+        .body(
+            ApiResponse.success(
+                hotelService.getAllHotels(query, city, guests, minPrice, maxPrice, paging),
+                "Hotel data fetched Successfully"));
   }
 
   @PostMapping
