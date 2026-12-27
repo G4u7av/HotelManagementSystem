@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/hotels/2e442f79-5416-4490-8883-99df17f75eac/rooms/70602ada-4a98-4af4-8caa-dafac4875322
+method: PATCH
+body:
+  type: json
+  content: "{\r\n    \"status\":\"booked\"\r\n}"
+order: 4000

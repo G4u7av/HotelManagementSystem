@@ -19,6 +19,9 @@ target/
 *.iml
 *.ipr
 
+Session.vim
+.postman
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/

@@ -12,4 +12,4 @@ public record HotelRoomTypeResponseDto(
     String description,
     BigDecimal basePrice,
     int capacity,
-    List<RoomResponseDto> rooms) {}
+    List<RoomSummaryResponseDto> rooms) {}

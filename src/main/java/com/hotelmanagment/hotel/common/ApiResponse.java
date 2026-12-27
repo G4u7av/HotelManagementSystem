@@ -20,7 +20,7 @@ public class ApiResponse<T> {
   private String message;
   private T data;
   private Object errors;
-  int status;
+  Integer status;
   String error;
   String path;
 

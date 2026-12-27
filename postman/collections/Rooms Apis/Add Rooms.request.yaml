@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/hotels/2e442f79-5416-4490-8883-99df17f75eac/rooms/40760359-7183-4056-9b17-89b634d91292
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"status\": \"Ready\",\r
+
+    \    \"roomNumber\":\"004\"\r
+
+    \r
+
+    }"
+order: 1000

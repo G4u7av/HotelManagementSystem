@@ -36,4 +36,21 @@ public class GlobalExceptionHandler {
             new ErrorResponse(
                 LocalDateTime.now(), 403, "Forbidden", ex.getMessage(), req.getRequestURI()));
   }
+
+  @ExceptionHandler(BadRequestException.class)
+  public ResponseEntity<ErrorResponse> onBadRequest(
+      BadRequestException ex, HttpServletRequest req) {
+    return ResponseEntity.status(400)
+        .body(
+            new ErrorResponse(
+                LocalDateTime.now(), 400, "Bad Request", ex.getMessage(), req.getRequestURI()));
+  }
+
+  @ExceptionHandler(ConflictException.class)
+  public ResponseEntity<ErrorResponse> onConflict(ConflictException ex, HttpServletRequest req) {
+    return ResponseEntity.status(409)
+        .body(
+            new ErrorResponse(
+                LocalDateTime.now(), 409, "Conflict", ex.getMessage(), req.getRequestURI()));
+  }
 }
