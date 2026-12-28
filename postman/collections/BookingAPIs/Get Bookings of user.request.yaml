@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/bookings?userId=5fa2d049-c67e-40a9-aeca-da3bdbc94947
+method: GET
+queryParams:
+  userId: 5fa2d049-c67e-40a9-aeca-da3bdbc94947
+order: 2000

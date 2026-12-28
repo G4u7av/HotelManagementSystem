@@ -1,6 +1,7 @@
 package com.hotelmanagment.hotel.booking.entity;
 
 import com.hotelmanagment.hotel.common.entity.BaseEntity;
+import com.hotelmanagment.hotel.hotel.entity.Hotels;
 import com.hotelmanagment.hotel.rooms.entity.Room;
 import com.hotelmanagment.hotel.user.entity.Users;
 import jakarta.persistence.Column;
@@ -40,6 +41,12 @@ public class Bookings extends BaseEntity {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "room_id")
   private Room room;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "hotel_id")
+  private Hotels hotel;
+
+  private String status;
 
   @Column(name = "check_in")
   private Instant checkIn;

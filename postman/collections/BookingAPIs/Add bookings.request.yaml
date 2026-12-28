@@ -1,0 +1,21 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/bookings?userId=5fa2d049-c67e-40a9-aeca-da3bdbc94947
+method: POST
+queryParams:
+  userId: 5fa2d049-c67e-40a9-aeca-da3bdbc94947
+body:
+  type: json
+  content: "{\r
+
+    \    \"hotelId\": \"2e442f79-5416-4490-8883-99df17f75eac\",\r
+
+    \    \"roomId\": \"5bea7089-7170-4660-89b8-9af861e642f8\",\r
+
+    \    \"check_in\": \"2027-01-15T10:00:00Z\",\r
+
+    \    \"check_out\": \"2027-01-18T10:00:00Z\",\r
+
+    \    \"status\": \"Booked\"\r
+
+    }"
+order: 1000
