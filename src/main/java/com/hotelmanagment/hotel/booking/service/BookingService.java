@@ -108,4 +108,44 @@ public class BookingService {
 
     return bookingResponseDtos;
   }
+
+  public BookingResponseDto getBookingDetails(UUID bookingId, UUID userId) {
+    // Users user =
+    //     userRepository
+    //         .findById(userId)
+    //         .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+    Bookings bookings =
+        bookingRepo
+            .findByIdAndUserId(bookingId, userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Booking does note exist"));
+
+    return BookingResponseDto.builder()
+        .bookingId(bookings.getId())
+        .hotelName(bookings.getHotel().getName())
+        .roomType(bookings.getRoom().getRoomType().getName())
+        .roomNumber(bookings.getRoom().getRoomNumber())
+        .amount(bookings.getTotalAmount())
+        .status(bookings.getStatus())
+        .checkIn(bookings.getCheckIn())
+        .checkOut(bookings.getCheckOut())
+        .build();
+  }
+
+  public void cancelbooking(UUID bookingId, UUID userId) {
+    Bookings bookings =
+        bookingRepo
+            .findByIdAndUserId(bookingId, userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Booking does note exist"));
+
+    bookings.setStatus("Cancelled");
+    Room room =
+        roomRepo
+            .findById(bookings.getRoom().getId())
+            .orElseThrow(() -> new ResourceNotFoundException("Room does note exist"));
+    room.setStatus("Ready");
+
+    bookingRepo.save(bookings);
+    roomRepo.save(room);
+  }
 }

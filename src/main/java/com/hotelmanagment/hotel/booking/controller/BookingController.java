@@ -6,8 +6,11 @@ import com.hotelmanagment.hotel.booking.service.BookingService;
 import com.hotelmanagment.hotel.common.ApiResponse;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,5 +44,25 @@ public class BookingController {
     return ResponseEntity.status(200)
         .body(
             ApiResponse.success(bookingService.getBooking(userId), "Booking fetched sucessfully"));
+  }
+
+  @GetMapping("/{bookingId}")
+  public ResponseEntity<ApiResponse<BookingResponseDto>> getBookingDetails(
+      @PathVariable UUID bookingId, @RequestParam UUID userId) {
+    return ResponseEntity.status(200)
+        .body(
+            ApiResponse.success(
+                bookingService.getBookingDetails(bookingId, userId),
+                "Booking fetched sucessfully"));
+  }
+
+  @PatchMapping("/{bookingId}/cancel")
+  public ResponseEntity<ApiResponse<String>> cancelbooking(
+      @PathVariable UUID bookingId, @RequestParam UUID userId) {
+
+    bookingService.cancelbooking(bookingId, userId);
+
+    return ResponseEntity.status(HttpStatus.NO_CONTENT)
+        .body(ApiResponse.success("Cancelled", "Sucessfully cancelled"));
   }
 }

@@ -1,0 +1,6 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/bookings/1ae86a3c-45e3-4797-b117-55e2a8a1026c/cancel?userId=5fa2d049-c67e-40a9-aeca-da3bdbc94947
+method: PATCH
+queryParams:
+  userId: 5fa2d049-c67e-40a9-aeca-da3bdbc94947
+order: 4000
