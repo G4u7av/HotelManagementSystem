@@ -2,6 +2,7 @@ package com.hotelmanagment.hotel.booking.service;
 
 import com.hotelmanagment.hotel.booking.dto.BookingRequestDto;
 import com.hotelmanagment.hotel.booking.dto.BookingResponseDto;
+import com.hotelmanagment.hotel.booking.dto.PaymentInfoResponseDto;
 import com.hotelmanagment.hotel.booking.entity.Bookings;
 import com.hotelmanagment.hotel.booking.entity.Payments;
 import com.hotelmanagment.hotel.booking.repo.BookingRepo;
@@ -211,5 +212,24 @@ public class BookingService {
     refundRequest.put("notes", notes);
 
     return razorpayClient.payments.refund(razorpayPaymentId, refundRequest);
+  }
+
+  public PaymentInfoResponseDto getPaymentInfo(UUID bookingId, UUID userId) {
+    bookingRepo
+        .findByIdAndUserId(bookingId, userId)
+        .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+
+    Payments payments =
+        paymentRepo
+            .findByBookings_Id(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
+
+    return PaymentInfoResponseDto.builder()
+        .bookindId(bookingId)
+        .paymentId(payments.getId())
+        .status(payments.getStatus())
+        .amount(payments.getAmount())
+        .transactionId(payments.getTransactionId())
+        .build();
   }
 }

@@ -2,6 +2,7 @@ package com.hotelmanagment.hotel.booking.controller;
 
 import com.hotelmanagment.hotel.booking.dto.BookingRequestDto;
 import com.hotelmanagment.hotel.booking.dto.BookingResponseDto;
+import com.hotelmanagment.hotel.booking.dto.PaymentInfoResponseDto;
 import com.hotelmanagment.hotel.booking.service.BookingService;
 import com.hotelmanagment.hotel.common.ApiResponse;
 import com.razorpay.RazorpayException;
@@ -10,7 +11,6 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -57,7 +57,7 @@ public class BookingController {
                 "Booking fetched sucessfully"));
   }
 
-  @PatchMapping("/{bookingId}/cancel")
+  @PostMapping("/{bookingId}/cancel")
   public ResponseEntity<ApiResponse<String>> cancelbooking(
       @PathVariable UUID bookingId, @RequestParam UUID userId) throws RazorpayException {
 
@@ -65,5 +65,14 @@ public class BookingController {
 
     return ResponseEntity.status(HttpStatus.NO_CONTENT)
         .body(ApiResponse.success("Cancelled", "Sucessfully cancelled"));
+  }
+
+  @GetMapping("/{bookingId}/payments")
+  public ResponseEntity<ApiResponse<PaymentInfoResponseDto>> getPaymentDetails(
+      @PathVariable UUID bookingId, @RequestParam UUID userId) {
+    return ResponseEntity.status(200)
+        .body(
+            ApiResponse.success(
+                bookingService.getPaymentInfo(bookingId, userId), "Info fetched sucessfully"));
   }
 }
