@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/hotels/reviews/fbdad9e1-8fa6-42a1-a59b-ec529c80631c?userId=5fa2d049-c67e-40a9-aeca-da3bdbc94947
+method: PATCH
+queryParams:
+  userId: 5fa2d049-c67e-40a9-aeca-da3bdbc94947
+body:
+  type: json
+  content: "{\r
+
+    \    \"rating\": \"5\",\r
+
+    \    \"comment\":\"Great experience\"\r
+
+    }"
+order: 3000

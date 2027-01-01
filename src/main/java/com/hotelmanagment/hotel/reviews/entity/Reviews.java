@@ -1,5 +1,6 @@
-package com.hotelmanagment.hotel.common.entity;
+package com.hotelmanagment.hotel.reviews.entity;
 
+import com.hotelmanagment.hotel.common.entity.BaseEntity;
 import com.hotelmanagment.hotel.hotel.entity.Hotels;
 import com.hotelmanagment.hotel.user.entity.Users;
 import jakarta.persistence.Entity;
