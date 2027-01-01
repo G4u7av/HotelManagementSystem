@@ -3,7 +3,9 @@ package com.hotelmanagment.hotel.booking.service;
 import com.hotelmanagment.hotel.booking.dto.BookingRequestDto;
 import com.hotelmanagment.hotel.booking.dto.BookingResponseDto;
 import com.hotelmanagment.hotel.booking.entity.Bookings;
+import com.hotelmanagment.hotel.booking.entity.Payments;
 import com.hotelmanagment.hotel.booking.repo.BookingRepo;
+import com.hotelmanagment.hotel.booking.repo.PaymentRepo;
 import com.hotelmanagment.hotel.exception.BookingConflictException;
 import com.hotelmanagment.hotel.exception.ResourceNotFoundException;
 import com.hotelmanagment.hotel.hotel.entity.Hotels;
@@ -13,9 +15,15 @@ import com.hotelmanagment.hotel.rooms.repo.RoomRepo;
 import com.hotelmanagment.hotel.rooms.repo.RoomTypeRepo;
 import com.hotelmanagment.hotel.user.entity.Users;
 import com.hotelmanagment.hotel.user.repo.UserRepository;
+import com.razorpay.Order;
+import com.razorpay.RazorpayClient;
+import com.razorpay.RazorpayException;
+import com.razorpay.Refund;
+import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import org.json.JSONObject;
 import org.springframework.stereotype.Service;
 
 /** BookingService */
@@ -27,21 +35,29 @@ public class BookingService {
   private final RoomTypeRepo roomTypeRepo;
   private final BookingRepo bookingRepo;
   private final UserRepository userRepository;
+  private final PaymentRepo paymentRepo;
 
   public BookingService(
       UserRepository userRepository,
       HotelRepository hotelRepository,
       RoomRepo roomRepo,
       RoomTypeRepo roomTypeRepo,
-      BookingRepo bookingRepo) {
+      BookingRepo bookingRepo,
+      PaymentRepo paymentRepo) {
     this.hotelRepository = hotelRepository;
     this.roomRepo = roomRepo;
     this.roomTypeRepo = roomTypeRepo;
     this.bookingRepo = bookingRepo;
     this.userRepository = userRepository;
+    this.paymentRepo = paymentRepo;
   }
 
-  public BookingResponseDto addBookings(BookingRequestDto data, UUID userId) {
+  private static final String KEY_ID = ""; // Replace with your Key ID
+  private static final String KEY_SECRET = "";
+
+  @Transactional
+  public BookingResponseDto addBookings(BookingRequestDto data, UUID userId)
+      throws RazorpayException {
 
     Room r =
         roomRepo
@@ -67,10 +83,10 @@ public class BookingService {
             .user(user)
             .room(r)
             .hotel(hotels)
-            .status("Booked")
+            .status("PAYMENT_PENDING")
             .checkIn(data.check_in())
             .checkOut(data.check_out())
-            .totalAmount(new BigDecimal(100.0))
+            .totalAmount(r.getRoomType().getBasePrice())
             .build();
 
     Bookings bookedData = bookingRepo.save(bookings);
@@ -78,15 +94,38 @@ public class BookingService {
     r.setStatus("booked");
     roomRepo.save(r);
 
+    BigDecimal amount = bookedData.getTotalAmount().multiply(new BigDecimal(100.0));
+    RazorpayClient razorpayClient = new RazorpayClient(KEY_ID, KEY_SECRET);
+
+    JSONObject orderRequest = new JSONObject();
+    orderRequest.put("amount", amount);
+    orderRequest.put("currency", "INR");
+
+    Order order = razorpayClient.orders.create(orderRequest);
+
+    Payments payments =
+        Payments.builder()
+            .status("PAYMENT_PENDING")
+            .orderId(order.get("id"))
+            .amount(amount)
+            .bookings(bookedData)
+            .method("Razor Pay")
+            .build();
+
+    Payments paymentData = paymentRepo.save(payments);
+
     return BookingResponseDto.builder()
         .bookingId(bookedData.getId())
         .hotelName(hotels.getName())
         .roomType(r.getRoomType().getName())
         .roomNumber(r.getRoomNumber())
-        .amount(bookedData.getTotalAmount())
-        .status("Booked")
+        .amount(bookedData.getTotalAmount().multiply(new BigDecimal(100.0)))
+        .status("PAYMENT_PENDING")
+        .razorpayKeyId(KEY_ID)
         .checkIn(data.check_in())
+        .paymentId(paymentData.getId())
         .checkOut(data.check_out())
+        .orderId(order.get("id"))
         .build();
   }
 
@@ -132,20 +171,45 @@ public class BookingService {
         .build();
   }
 
-  public void cancelbooking(UUID bookingId, UUID userId) {
+  public void cancelbooking(UUID bookingId, UUID userId) throws RazorpayException {
     Bookings bookings =
         bookingRepo
             .findByIdAndUserId(bookingId, userId)
             .orElseThrow(() -> new ResourceNotFoundException("Booking does note exist"));
 
-    bookings.setStatus("Cancelled");
+    bookings.setStatus("CANCELLED");
     Room room =
         roomRepo
             .findById(bookings.getRoom().getId())
             .orElseThrow(() -> new ResourceNotFoundException("Room does note exist"));
     room.setStatus("Ready");
 
+    Payments payments =
+        paymentRepo
+            .findByBookings_Id(bookingId)
+            .orElseThrow(() -> new ResourceNotFoundException("payment does not exist"));
+
+    createRefund(payments.getTransactionId(), payments.getAmount());
+    payments.setStatus("REFUNDED");
+    paymentRepo.save(payments);
     bookingRepo.save(bookings);
     roomRepo.save(room);
+  }
+
+  public Refund createRefund(String razorpayPaymentId, BigDecimal amount) throws RazorpayException {
+
+    RazorpayClient razorpayClient = new RazorpayClient(KEY_ID, KEY_SECRET);
+
+    JSONObject refundRequest = new JSONObject();
+
+    refundRequest.put("amount", amount);
+    refundRequest.put("speed", "normal");
+
+    JSONObject notes = new JSONObject();
+    notes.put("reason", "Hotel booking cancelled");
+
+    refundRequest.put("notes", notes);
+
+    return razorpayClient.payments.refund(razorpayPaymentId, refundRequest);
   }
 }

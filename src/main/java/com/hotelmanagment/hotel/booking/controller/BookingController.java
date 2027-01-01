@@ -4,6 +4,7 @@ import com.hotelmanagment.hotel.booking.dto.BookingRequestDto;
 import com.hotelmanagment.hotel.booking.dto.BookingResponseDto;
 import com.hotelmanagment.hotel.booking.service.BookingService;
 import com.hotelmanagment.hotel.common.ApiResponse;
+import com.razorpay.RazorpayException;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -30,7 +31,7 @@ public class BookingController {
 
   @PostMapping
   public ResponseEntity<ApiResponse<BookingResponseDto>> addBookings(
-      @RequestBody BookingRequestDto entity, @RequestParam UUID userId) {
+      @RequestBody BookingRequestDto entity, @RequestParam UUID userId) throws RazorpayException {
 
     return ResponseEntity.status(200)
         .body(
@@ -58,7 +59,7 @@ public class BookingController {
 
   @PatchMapping("/{bookingId}/cancel")
   public ResponseEntity<ApiResponse<String>> cancelbooking(
-      @PathVariable UUID bookingId, @RequestParam UUID userId) {
+      @PathVariable UUID bookingId, @RequestParam UUID userId) throws RazorpayException {
 
     bookingService.cancelbooking(bookingId, userId);
 

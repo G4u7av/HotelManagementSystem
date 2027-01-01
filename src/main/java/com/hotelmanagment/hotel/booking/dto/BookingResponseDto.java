@@ -13,6 +13,9 @@ public record BookingResponseDto(
     String roomType,
     Integer roomNumber,
     BigDecimal amount,
+    String razorpayKeyId,
+    UUID paymentId,
     String status,
+    String orderId,
     Instant checkIn,
     Instant checkOut) {}

@@ -42,6 +42,9 @@ public class Payments extends BaseEntity {
 
   private String status;
 
+  @Column(name = "order_id")
+  private String orderId;
+
   @Column(name = "transaction_id")
   private String transactionId;
 }
